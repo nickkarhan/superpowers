@@ -5,84 +5,70 @@ description: Use when starting feature work that needs isolation. Creates isolat
 
 # Using Git Worktrees
 
-**Announce:** "Using using-git-worktrees to set up an isolated workspace."
+Isolated workspaces sharing the same repo. Work on multiple branches without switching.
 
-## Overview
+## Setup
 
-Git worktrees = isolated workspaces sharing the same repo. Work on multiple branches simultaneously without switching.
+### 1. Pick worktree location
 
-## Directory Selection
+- Default: `<project-root>/.worktrees/`
+- For temp/parallel work: `/tmp/<branch-name>`
+- Check project's existing convention first
 
-### Priority:
-
-1. **Check existing** → `.worktrees/` → `worktrees/`
-2. **Check CLAUDE.md** → `grep -i "worktree.*director"`
-3. **Ask user** if neither found
-
-## Safety: Verify .gitignore
-
-**Must verify directory is ignored before creating:**
+### 2. Verify .gitignore
 
 ```bash
-git check-ignore -q .worktrees 2>/dev/null || git check-ignore -q worktrees 2>/dev/null
+git check-ignore -q .worktrees 2>/dev/null
 ```
 
-**If NOT ignored:** Add to .gitignore, commit, then proceed.
+If NOT ignored → add to `.gitignore`, commit, then proceed.
 
-## Creation Steps
-
-### 1. Detect project name
+### 3. Create worktree
 
 ```bash
-project=$(basename "$(git rev-parse --show-toplevel)")
+git worktree add -b feature/my-feature .worktrees/my-feature main
+cd .worktrees/my-feature
 ```
 
-### 2. Create worktree
+### 4. Install dependencies
 
 ```bash
-git worktree add "$path" -b "$BRANCH_NAME"
-cd "$path"
-```
-
-### 3. Run project setup
-
-```bash
-# Auto-detect and run
+# Auto-detect
 npm install        # Node
-cargo build        # Rust  
 pip install -r requirements.txt  # Python
-poetry install    # Python (pyproject.toml)
-go mod download   # Go
+cargo build        # Rust
+go mod download    # Go
 ```
 
-### 4. Verify clean baseline
+### 5. Verify clean baseline
 
-Run tests — must pass before starting work:
+Run tests before starting. Must pass.
 
 ```bash
-npm test || cargo test || pytest || go test ./...
+npm test || pytest || cargo test || go test ./...
 ```
 
-**If tests fail:** Report, ask whether to proceed.
+If tests fail → report, ask whether to proceed.
 
-### 5. Report
+## For Claude Code
 
+When dispatching Claude Code to a worktree:
+
+```bash
+exec pty:true workdir:<worktree-path> background:true command:"claude 'Your task...'"
 ```
-Worktree ready at <path>
-Tests passing (<N> tests, 0 failures)
-Ready to implement <feature>
+
+The `workdir` keeps Claude Code scoped to the worktree. It won't wander into the main workspace.
+
+## Cleanup
+
+```bash
+git worktree remove .worktrees/my-feature
+git branch -d feature/my-feature  # if merged
 ```
-
-## Red Flags
-
-**Never:**
-- Create worktree without verifying .gitignore (project-local)
-- Skip baseline test verification
-- Proceed with failing tests without asking
-- Hardcode directory location
 
 ## Pairs With
 
-- `superpowers:brainstorming` — after design approved
-- `superpowers:subagent-driven-development` — before executing tasks
-- `superpowers:finishing-a-development-branch` — cleanup after
+- `dispatching-parallel-agents` — one worktree per parallel agent
+- `subagent-driven-development` — isolate implementation from main
+- `finishing-a-development-branch` — cleanup after merge

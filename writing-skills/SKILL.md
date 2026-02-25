@@ -5,36 +5,23 @@ description: Use when creating new skills or editing existing ones.
 
 # Writing Skills
 
-**Announce:** "Creating a new skill."
-
-## TDD for Skills
-
-| TDD | Skill Creation |
-|-----|----------------|
-| Test | Pressure scenario with subagent |
-| Production code | Skill document |
-| Test fails | Agent violates without skill |
-| Test passes | Agent complies with skill |
-
-**If you didn't watch agent fail without skill, you don't know if skill teaches right thing.**
-
 ## When to Create
 
 **Create when:**
-- Technique wasn't obvious
-- You'd reference again
-- Pattern applies broadly
+- Technique wasn't obvious and you'd reference it again
+- Pattern applies broadly across projects
+- You watched an agent fail without the skill
 
 **Don't create for:**
 - One-off solutions
-- Standard practices
-- Project-specific (put in CLAUDE.md)
+- Standard practices everyone knows
+- Project-specific stuff (put in project README or CLAUDE.md)
 
 ## Structure
 
 ```
 skill-name/
-  SKILL.md              # Main reference
+  SKILL.md              # Main reference (only required file)
   supporting-file.*     # Only if needed
 ```
 
@@ -43,77 +30,32 @@ skill-name/
 ```yaml
 ---
 name: skill-name-with-hyphens
-description: Use when [specific triggering conditions]
+description: Use when [specific triggering conditions]. 500 chars max.
 ---
 ```
 
-**name:** letters, numbers, hyphens only
-**description:** Third person, starts with "Use when...", 500 chars max
-
-## Description Rules
-
-**DO:**
-- Use concrete triggers and symptoms
-- Describe the *problem* not language-specific symptoms
-- Technology-agnostic unless skill IS tech-specific
-
-**DON'T:**
-- Summarize workflow (agents follow description instead of reading skill)
-- First person
-- Too abstract
+**description:** Third person, starts with "Use when...", describes the TRIGGER not the workflow.
 
 ```yaml
-# BAD - summarizes workflow
+# BAD — summarizes workflow
 description: Use when executing plans - dispatches subagent per task with code review
 
-# GOOD - just triggers
-description: Use when executing implementation plans with independent tasks in current session
+# GOOD — just triggers
+description: Use when executing implementation plans with independent tasks
 ```
 
-## Testing Skills
+## Testing
 
-### Discipline Skills (TDD, verification)
+The TDD of skills:
 
-Test with pressure scenarios:
-- Academic questions
-- Under stress
-- Combined pressures (time + sunk cost)
+1. Run baseline WITHOUT skill — document failures
+2. Write skill addressing failures
+3. Run WITH skill — verify compliance
+4. Find holes → close → retest
 
-### Technique Skills
+## Rules
 
-Test with:
-- Application scenarios
-- Edge cases
-- Missing information
-
-### Reference Skills
-
-Test with:
-- Retrieval scenarios
-- Can they find and apply?
-
-## Red Flags
-
-| Excuse | Reality |
-|--------|---------|
-| "Obviously clear" | Test anyway |
-| "Just a reference" | Can have gaps |
-| "Testing is overkill" | Untested = issues |
-| "No time" | More time fixing later |
-
-## Iron Law
-
-```
-NO SKILL WITHOUT FAILING TEST FIRST
-```
-
-## Checklist
-
-- [ ] Run baseline WITHOUT skill
-- [ ] Document failures
-- [ ] Write skill addressing failures
-- [ ] Run WITH skill - verify compliance
-- [ ] Find new holes → close → retest
-- [ ] Token efficient (<500 words)
-- [ ] Keywords for search
-- [ ] Common mistakes section
+- Keep under 500 words (token-efficient)
+- Include keywords for search
+- Include common mistakes
+- No fluff — every sentence teaches something

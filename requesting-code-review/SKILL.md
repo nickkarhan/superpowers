@@ -5,58 +5,46 @@ description: Use when completing tasks or before merging. Request review to catc
 
 # Requesting Code Review
 
-**Announce:** "Requesting code review."
-
 ## When
 
 **Mandatory:**
-- After each task in
-- After completing major feature
-- Before merge to main subagent-driven development
-
-**Optional:**
-- When stuck (fresh perspective)
-- Before refactoring
+- After completing a major feature
+- Before merge to main
+- After each task in subagent-driven-development
 
 ## How
 
-**1. Get git SHAs:**
+### Option 1: Self-Review (default for small changes)
+
 ```bash
-BASE_SHA=$(git rev-parse HEAD~1)
-HEAD_SHA=$(git rev-parse HEAD)
+git diff main...HEAD
 ```
 
-**2. Dispatch reviewer subagent:**
+Review against the plan/requirements. Check spec compliance + code quality.
 
-Include:
-- What was implemented
-- What it should do (plan/requirements)
-- BASE_SHA and HEAD_SHA
-- Brief summary
+### Option 2: Claude Code Review (for complex changes)
 
-**3. Act on feedback:**
-- **Critical:** Fix immediately
-- **Important:** Fix before proceeding
-- **Minor:** Note for later
-- **Wrong:** Push back with reasoning
+```bash
+REVIEW_DIR=$(mktemp -d) && git clone <project> $REVIEW_DIR
+exec pty:true workdir:$REVIEW_DIR command:"claude 'Review the diff between main and HEAD.
 
-## Pattern
+Check for:
+1. Spec compliance — does it match requirements?
+2. Bugs and security issues
+3. Missing tests or edge cases
+4. Code smells and unnecessary complexity
 
-```
-[Task complete]
-
-[Get SHAs]
-[Dispatch reviewer subagent]
-
-Reviewer: "Issues: Important - missing X"
-
-[Fix X]
-[Continue]
+Be specific: file:line for each issue.
+Categorize: Critical / Important / Minor'"
 ```
 
-## Red Flags
+### Option 3: Ask Nick
 
-**Never:**
-- Skip review because "it's simple"
-- Ignore Critical issues
-- Proceed with unfixed Important issues
+For architecture decisions, API design, or when unsure about direction.
+
+## Acting on Feedback
+
+- **Critical** → Fix immediately, re-review
+- **Important** → Fix before proceeding
+- **Minor** → Note for later or fix now if quick
+- **Wrong** → Push back with reasoning

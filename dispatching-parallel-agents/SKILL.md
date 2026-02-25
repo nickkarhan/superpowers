@@ -5,79 +5,63 @@ description: Use when facing 2+ independent tasks that can be worked on without 
 
 # Dispatching Parallel Agents
 
-**Announce:** "Dispatching parallel agents for independent problems."
-
 ## When
 
 Use when:
-- 3+ test files failing with different root causes
-- Multiple subsystems broken independently
-- Each problem understood without context from others
-- No shared state between investigations
+- 3+ independent problems (different subsystems, different files)
+- No shared state between tasks
+- Each task is self-contained with clear success criteria
 
 Don't use when:
-- Failures related (fix one might fix others)
-- Need full system state
-- Exploratory debugging
-- Agents would interfere (same files)
+- Failures might be related (fix one → fixes others)
+- Agents would edit the same files
+- Need full system context to debug
+- Exploratory work (investigate first, then parallelize)
 
 ## The Pattern
 
 ### 1. Identify Independent Domains
 
-Group failures:
-- File A tests: Subsystem X
-- File B tests: Subsystem Y
-- File C tests: Subsystem Z
+Group by subsystem/file/concern. If they touch the same code, they're not independent.
 
-### 2. Create Focused Agent Tasks
+### 2. Dispatch Claude Code Sessions
 
-Each agent gets:
-- **Specific scope:** One file or subsystem
-- **Clear goal:** Make these tests pass
-- **Constraints:** Don't change other code
-- **Expected output:** Summary
+```bash
+# Create worktrees for isolation
+git worktree add -b fix/issue-A /tmp/issue-A main
+git worktree add -b fix/issue-B /tmp/issue-B main
 
-### 3. Dispatch in Parallel
+# Launch parallel Claude Code sessions
+exec pty:true workdir:/tmp/issue-A background:true command:"claude 'Fix [specific problem A].
+- Write a failing test first
+- Fix the issue with minimal changes
+- Run tests, commit when green
+- Report: what you found, what you fixed, test results'"
 
+exec pty:true workdir:/tmp/issue-B background:true command:"claude 'Fix [specific problem B].
+- Write a failing test first
+- Fix the issue with minimal changes
+- Run tests, commit when green
+- Report: what you found, what you fixed, test results'"
 ```
-Agent 1 → Fix file A
-Agent 2 → Fix file B
-Agent 3 → Fix file C
+
+### 3. Monitor
+
+```bash
+process action:list   # See all running sessions
+process action:log sessionId:<id>  # Check progress
 ```
 
 ### 4. Review and Integrate
 
-- Read each summary
-- Verify no conflicts
-- Run full test suite
+- Read each agent's output
+- Check for conflicts between branches
+- Run full test suite after merging
+- Clean up worktrees
 
-## Agent Prompt Structure
+## Prompt Rules
 
-```markdown
-Fix failing tests in file X:
-
-1. Test name - expected behavior
-2. Test name - expected behavior
-
-Your task:
-1. Read test file
-2. Identify root cause
-3. Fix
-
-Return: Summary of what you found and fixed.
-```
-
-## Mistakes
-
-- **Too broad:** "Fix all tests" → agent gets lost
-- **No context:** "Fix race condition" → doesn't know where
-- **No constraints:** Agent refactors everything
-- **Vague output:** "Fix it" → don't know what changed
-
-## Verification
-
-1. Review each summary
-2. Check for conflicts
-3. Run full suite
-4. Spot check
+- **Specific scope** — one file or subsystem per agent
+- **Clear goal** — "make these tests pass" not "fix things"
+- **Constraints** — "don't change code outside X"
+- **Expected output** — "report what you found and fixed"

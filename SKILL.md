@@ -5,19 +5,23 @@ description: Complete software development workflow. Use for any building task. 
 
 # Superpowers - Development Workflow
 
-> **Announce at start:** "Using superpowers workflow."
-
 ## The Flow
 
 ```
-Task received → brainstorming → writing-plans → subagent-driven-development → finishing
+Task → brainstorming → writing-plans → delegate to Claude Code → review → finish
 ```
 
-## When to Use
+## Routing
 
-**ANY time you're building something.** Features, fixes, experiments — doesn't matter. If it involves code, use this workflow.
+| Task Type | Action |
+|-----------|--------|
+| One-line fix, config change | Just `edit` it directly. No ceremony. |
+| Feature, bugfix, refactor | Claude Code via `coding-agent` skill |
+| Heavy project (multi-phase) | Claude Code with `/gsd` commands |
+| Multiple independent tasks | Parallel Claude Code sessions |
+| Non-code (research, planning) | Handle directly, no agent needed |
 
-## Sub-Skills (Auto-Triggered)
+## Sub-Skills
 
 | Phase | Skill | When |
 |-------|-------|------|
@@ -29,15 +33,39 @@ Task received → brainstorming → writing-plans → subagent-driven-developmen
 
 ## Core Principles
 
-1. **TDD always** — Write failing test first, then code
-2. **Bite-sized tasks** — 2-5 minutes each
-3. **Two-stage review** — Spec compliance first, then code quality
-4. **YAGNI** — Don't build what you don't need
-5. **DRY** — Don't repeat yourself
-6. **Frequent commits** — Small, atomic changes
+1. **Delegate coding** — Claude Code writes code, I orchestrate and review
+2. **TDD always** — Failing test first, then code
+3. **Bite-sized tasks** — One clear objective per agent dispatch
+4. **Two-stage review** — Spec compliance, then code quality
+5. **Verify before claiming done** — Run the command, read the output
+6. **YAGNI / DRY** — Don't build what you don't need, don't repeat yourself
 
-## OpenClaw-Specific
+## Claude Code Integration
 
-- **Subagents:** Use `sessions_spawn` with the appropriate prompt
-- **Plans:** Save to `docs/plans/YYYY-MM-DD-<feature>.md`
-- **Worktrees:** Use git worktrees for isolated development
+```bash
+# Simple task — one-shot
+exec pty:true workdir:<project> command:"claude 'Task description'"
+
+# Heavy task — background
+exec pty:true workdir:<project> background:true command:"claude 'Task description'"
+
+# Heavy project — GSD workflow
+exec pty:true workdir:<project> command:"claude '/gsd:new-project'"
+```
+
+## Workspace Paths
+
+- Plans: `<project-root>/docs/plans/YYYY-MM-DD-<feature>.md`
+- Worktrees: `<project-root>/.worktrees/` (verify in `.gitignore`)
+- Our projects live in `~/` or are cloned to `/tmp/` for isolation
+
+## Universal Red Flags
+
+These apply across ALL sub-skills:
+
+- "Should work now" → verify
+- "I'll clean it up later" → do it now
+- "Too simple to test" → test it anyway
+- "I'm confident" → without evidence, that's nothing
+- Performative agreement ("Great point!") → just fix the issue
+- Skipping review because "it's simple" → that's when bugs hide

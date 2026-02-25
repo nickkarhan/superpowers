@@ -5,61 +5,38 @@ description: Use after brainstorming, before touching code. Creates implementati
 
 # Writing Plans
 
-**Announce:** "Using writing-plans to create the implementation plan."
+Write plans for Claude Code — an engineer who knows how to code but nothing about your project. Document everything: which files, what code, how to test.
 
-## Overview
+**Save plans to:** `<project-root>/docs/plans/YYYY-MM-DD-<feature-name>.md`
 
-Write plans for an engineer who knows how to code but nothing about your project. Document everything: which files, what code, how to test. DRY. YAGNI. TDD.
-
-**Save plans to:** `docs/plans/YYYY-MM-DD-<feature-name>.md`
-
-## Plan Header
-
-Every plan starts with:
+## Plan Structure
 
 ```markdown
 # [Feature Name] Implementation Plan
 
-**Goal:** [One sentence - what does this build?]
-
-**Architecture:** [2-3 sentences - approach]
-
+**Goal:** [One sentence]
+**Architecture:** [2-3 sentences — approach]
 **Tech Stack:** [Key technologies]
 
 ---
 
 ## Tasks
 
-[Tasks listed below]
-```
-
-## Task Structure
-
-Each task = one action (2-5 min):
-
-```markdown
-### Task N: [Component Name]
+### Task 1: [Component Name]
 
 **Files:**
 - Create: `path/to/file.py`
 - Modify: `path/to/existing.py:123-145`
 - Test: `tests/path/to/test.py`
 
-**Step 1: Write failing test**
+**Steps:**
+1. Write failing test for [specific behavior]
+2. Run test — expect FAIL
+3. Write minimal code to pass
+4. Run test — expect PASS
+5. Commit
 
-```python
-def test_specific_behavior():
-    result = function(input)
-    assert result == expected
-```
-
-**Step 2: Run test - expect FAIL**
-
-**Step 3: Write minimal code**
-
-**Step 4: Run test - expect PASS**
-
-**Step 5: Commit**
+[Repeat for each task]
 ```
 
 ## Rules
@@ -69,13 +46,24 @@ def test_specific_behavior():
 - Exact commands with expected output
 - One task per TDD cycle
 - Reference related tasks if dependencies exist
+- Each task should be 2-5 minutes of work for Claude Code
+
+## For Heavy Projects
+
+If the plan has 10+ tasks or spans multiple phases:
+
+```bash
+exec pty:true workdir:<project> command:"claude '/gsd:new-project'"
+# Then: /gsd:plan-phase 1, /gsd:execute-phase 1, etc.
+```
+
+GSD gives Claude Code its own project management — phases, milestones, roadmaps, verification.
 
 ## After Saving
 
 Offer execution:
 
-> "Plan saved to `docs/plans/<filename>.md`. Execute with subagent-driven-development?"
+> "Plan saved. Execute with Claude Code, or use GSD for a heavier workflow?"
 
-**If yes:** Invoke `superpowers:subagent-driven-development`
-
-**If no:** Wait for user to request execution
+- **Simple plan** → `superpowers:subagent-driven-development`
+- **Complex project** → GSD workflow in Claude Code

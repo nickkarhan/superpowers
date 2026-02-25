@@ -5,102 +5,81 @@ description: Use when something breaks. Don't guess - investigate systematically
 
 # Systematic Debugging
 
-**Announce:** "Using systematic-debugging to track down this issue."
-
 ## The Process
 
 ```
 1. Reproduce reliably
-2. Isolate the problem space
+2. Isolate (binary search)
 3. Check assumptions
 4. Form hypothesis
 5. Test hypothesis
-6. Fix
+6. Delegate fix to Claude Code
 7. Verify
 ```
 
 ## Step 1: Reproduce
 
-**First priority.** Can't fix what you can't reproduce.
+Can't fix what you can't reproduce.
 
 - Can you make it fail consistently?
 - What's the minimal repro case?
-- What environment/conditions needed?
+- What environment/conditions trigger it?
 
-If you can't reproduce → ask user for more context.
+If can't reproduce → ask Nick for more context.
 
 ## Step 2: Isolate
 
-Binary search the problem space:
+Binary search the problem space. Cut in half, locate, repeat.
 
 ```
-- Is it this file or that file?
-- Is it this function or that function?
-- Is it this line or that line?
-- Is it this input or that input?
+This file or that file?
+This function or that function?
+This input or that input?
 ```
-
-Cut the search space in half repeatedly.
 
 ## Step 3: Check Assumptions
 
 The bug hides in the layer you trust most.
 
-```
 - "This API always returns X" → does it?
 - "This value can't be null" → is it?
-- "The user is logged in" → are they?
-```
+- "This dependency is up to date" → is it?
 
-## Step 4: Form Hypothesis
+## Step 4: Hypothesis
 
-Before testing, state your hypothesis:
+State it explicitly before changing anything:
 
-> "I think the bug is in X because Y. If I'm right, Z will happen."
+> "I think the bug is in X because Y. If I'm right, Z will happen when I test."
 
-This prevents cargo-cult debugging.
+No cargo-cult debugging. No random changes hoping something works.
 
 ## Step 5: Test
 
-Test your hypothesis with minimal changes.
+Test the hypothesis with ONE change. Multiple changes = can't learn.
 
 ## Step 6: Fix
 
-Fix the root cause, not symptoms.
+Once root cause is identified, dispatch Claude Code:
+
+```bash
+exec pty:true workdir:<project> command:"claude 'Bug: [description]
+Root cause: [what I found]
+Fix: [what needs to change]
+
+Write a regression test that reproduces the bug, then fix it.
+Commit with message: fix: [description]'"
+```
 
 ## Step 7: Verify
 
-Can you reproduce the original failure? Can you verify the fix works?
-
-## Debugging Checklist
-
-- [ ] Reliable repro
-- [ ] Minimal repro case
-- [ ] Binary search complete
-- [ ] Assumptions documented
-- [ ] Hypothesis stated
-- [ ] Root cause fixed
-- [ ] Verification complete
-
-## Rules
-
-- **No guessing.** "I think maybe..." = cargo cult. State hypotheses.
-- **No fishing.** Don't change random things hoping something works.
-- **One change at a time.** Can't learn from changes if you make ten at once.
-- **Test the fix.** Don't assume it works.
-- **Document the bug.** Someone else will hit it.
+- Does the original repro now pass?
+- Does the regression test catch it?
+- Do all other tests still pass?
 
 ## When Stuck
 
-- Rubber duck it: explain the problem out loud
-- Check your logs
-- Check your assumptions again
+- Rubber duck it — explain the problem in writing
+- Check logs you haven't checked
+- Question your most trusted assumption
 - Try the simplest possible repro
-- Walk away and come back
-
-## Red Flags
-
-- "It works on my machine" → environment difference
-- "It happened once" → race condition or uninitialized state
-- "I didn't change anything" → you probably did
-- "It's intermittent" → timing or state issue
+- Walk away and come back (seriously)

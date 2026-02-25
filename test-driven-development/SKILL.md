@@ -3,9 +3,7 @@ name: superpowers:test-driven-development
 description: Use when implementing any feature or bugfix. Write failing test first.
 ---
 
-# Test-Driven Development (TDD)
-
-**Announce:** "Using TDD for this implementation."
+# Test-Driven Development
 
 ## The Iron Law
 
@@ -13,84 +11,50 @@ description: Use when implementing any feature or bugfix. Write failing test fir
 NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
 ```
 
-Write code before test? Delete it. Start over.
+This applies to Claude Code too. Every dispatch prompt includes TDD requirements.
 
 ## Red-Green-Refactor
 
-### RED - Write Failing Test
+### RED — Write Failing Test
+One minimal test showing desired behavior. Clear name. One behavior per test.
 
-Write one minimal test showing desired behavior.
+### GREEN — Minimal Code
+Simplest code to pass. Nothing more. No features, no refactoring.
 
-```typescript
-test('retries failed operations 3 times', async () => {
-  let attempts = 0;
-  const operation = async () => {
-    attempts++;
-    if (attempts < 3) throw new Error('fail');
-    return 'success';
-  };
+### REFACTOR — Clean Up
+After green only. Remove duplication, improve names, extract helpers. Keep tests green.
 
-  const result = await retryOperation(operation);
+## Claude Code Prompt Template
 
-  expect(result).toBe('success');
-  expect(attempts).toBe(3);
-});
+Always include TDD in dispatch prompts:
+
+```
+[Task description]
+
+Requirements:
+- Write a failing test FIRST that describes the expected behavior
+- Run it — confirm it fails for the right reason
+- Write minimal code to make it pass
+- Run again — confirm green
+- Refactor if needed, keep green
+- Commit
 ```
 
-**Requirements:**
-- One behavior
-- Clear name (describes what should happen)
-- Real code (no mocks unless unavoidable)
+## When to Override
 
-### GREEN - Minimal Code
+Sometimes TDD doesn't fit:
+- Pure config changes (no behavior to test)
+- UI layout (visual, not logical)
+- Exploratory prototypes (explicitly labeled throwaway)
 
-Write simplest code to pass the test. Nothing more.
-
-```typescript
-async function retryOperation(fn) {
-  for (let i = 0; i < 3; i++) {
-    try {
-      return await fn();
-    } catch (e) {
-      if (i === 2) throw e;
-    }
-  }
-}
-```
-
-Don't add features. Don't refactor. Just pass the test.
-
-### REFACTOR - Clean Up
-
-After green only:
-- Remove duplication
-- Improve names
-- Extract helpers
-
-Keep tests green. Don't add behavior.
-
-## Rationalizations = STOP
-
-| Thought | Reality |
-|---------|---------|
-| "Too simple to test" | Simple code breaks. 30 sec to test. |
-| "I'll test after" | Tests passing immediately prove nothing. |
-| "Manually tested" | Ad-hoc, no record, can't re-run. |
-| "Deleting is wasteful" | Sunk cost. Keep unverified code = technical debt. |
-| "TDD is dogmatic" | TDD catches bugs before commit = faster. |
-
-## When Stuck
-
-- Don't know how to test → Write wished-for API
-- Test too complicated → Design too complicated
-- Must mock everything → Code too coupled
+For everything else: test first, code second.
 
 ## Verification
 
-Before done:
+Before marking a task done:
 - [ ] Every function has a test
-- [ ] Watched each test fail first
-- [ ] Each failed for expected reason
+- [ ] Each test was seen to fail first
+- [ ] Each failed for the expected reason
 - [ ] Minimal code to pass
 - [ ] All tests pass
 - [ ] Edge cases covered

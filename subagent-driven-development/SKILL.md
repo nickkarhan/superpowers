@@ -1,122 +1,91 @@
 ---
 name: superpowers:subagent-driven-development
-description: Execute implementation plans with subagents and two-stage review.
+description: Execute implementation plans with Claude Code and two-stage review.
 ---
 
 # Subagent-Driven Development
-
-**Announce:** "Using subagent-driven-development to execute the plan."
 
 ## The Process
 
 ```
 1. Read plan, extract all tasks
 2. Per task:
-   a. Dispatch implementer subagent
-   b. Spec reviewer reviews (spec compliance)
-   c. Code quality reviewer reviews
-   d. Fix any issues, re-review
-3. Final review
+   a. Dispatch Claude Code to implement (TDD)
+   b. Review spec compliance
+   c. Review code quality
+   d. Fix issues if needed
+3. Final verification
 4. finishing-a-development-branch
 ```
 
 ## Step 1: Extract Tasks
 
-Read the plan file once. Extract ALL tasks with full text + context. Create todo list.
+Read the plan file. Extract ALL tasks with full context. Create a checklist.
 
 ## Step 2: Per Task
 
-### 2a. Implementer Subagent
+### 2a. Dispatch Claude Code
 
-Use `sessions_spawn`:
-
-```
-Task: [full task text + context]
+```bash
+exec pty:true workdir:<project> background:true command:"claude 'Task: [full task text + context]
 
 Requirements:
-- TDD: Write failing test first
+- Write failing test first, then code
 - Follow the plan exactly
-- Write minimal code to pass test
-- Self-review before returning
-- Commit when done
-- Report: what you built, test results, any issues found
+- Write minimal code to pass the test
+- Commit when done with a descriptive message
+- Report: what you built, test results, any issues'"
 ```
+
+Monitor with `process action:log sessionId:<id>`. Don't kill sessions for being slow.
 
 ### 2b. Spec Review
 
-Dispatch reviewer subagent. Prompt:
+After Claude Code finishes, I review the diff myself:
 
-```
-Review the implementation for SPEC COMPLIANCE only.
-
-Spec says:
-[relevant spec text]
-
-Did the implementation:
-- Meet all requirements?
-- Add anything not in spec?
-- Miss anything in spec?
-
-Reply:
-✅ Spec compliant, OR
-❌ Issues: [list what's wrong]
+```bash
+exec command:"cd <project> && git diff HEAD~1 --stat && git diff HEAD~1"
 ```
 
-**If issues:** Send back to implementer for fixes → re-review
+Check against the plan:
+- Does it meet all requirements?
+- Did it add anything not in spec?
+- Did it miss anything?
+
+If issues → dispatch Claude Code to fix, re-review.
 
 ### 2c. Code Quality Review
 
-After spec approved. Prompt:
+After spec passes:
+- Bugs, security issues, code smells?
+- Missing edge case tests?
+- Performance concerns?
 
+For complex reviews, spawn Claude Code in a temp clone:
+
+```bash
+REVIEW_DIR=$(mktemp -d) && git clone <project> $REVIEW_DIR
+exec pty:true workdir:$REVIEW_DIR command:"claude 'Review the last commit for bugs, security issues, and code smells. Be specific with file:line references.'"
 ```
-Review the code for QUALITY (not spec compliance - that passed).
-
-Look for:
-- Bugs
-- Security issues
-- Code smells
-- Missing tests
-- Performance issues
-
-Reply:
-✅ Approved, OR
-❌ Issues: [list with file:line]
-```
-
-**If issues:** Send back to implementer → re-review
 
 ### 2d. Mark Complete
 
-After both reviews pass, mark task complete.
+After both reviews pass, check off the task. Move to next.
 
-## Step 3: Final Review
+## Step 3: Final Verification
 
-After all tasks complete:
-
-```
-Review the ENTIRE implementation:
-
-1. All tasks complete?
-2. All tests passing?
-3. Ready to merge?
-4. Any leftover issues?
-```
+After all tasks:
+- Run full test suite
+- Verify all plan items complete
+- Check for leftover debug code
 
 ## Step 4: Finishing
 
 Invoke `superpowers:finishing-a-development-branch`
 
-## Red Flags
+## Rules
 
-**Never:**
-- Skip reviews
-- Start coding without a plan
-- Multi-task with parallel subagents
-- Skip TDD
-- Proceed with unfixed issues
-
-**If subagent asks questions:**
-- Answer clearly before they proceed
-
-**If reviewer finds issues:**
-- Fix → re-review, don't skip
+- **Never skip reviews** — even for "simple" tasks
+- **One task at a time** unless tasks are truly independent (then use `dispatching-parallel-agents`)
+- **If Claude Code asks questions** — answer clearly before it proceeds
+- **If a review finds issues** — fix and re-review, don't skip

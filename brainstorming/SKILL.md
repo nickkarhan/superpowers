@@ -1,23 +1,21 @@
 ---
 name: superpowers:brainstorming
-description: Use BEFORE starting any build task. Clarifies what you're actually trying to dostorming
-
-**Ann.
+description: Use BEFORE starting any build task. Clarifies what you're actually trying to do.
 ---
 
-# Brainounce:** "Using brainstorming to understand what we're building."
+# Brainstorming
 
 ## The Question
 
-Before anything else, answer:
+Before anything else:
 
 > **What problem does this solve and for whom?**
 
-Don't assume you know. Ask the user. If they say "add login", ask "what does login solve?" — probably "users need to persist state" or "we need to identify users for X feature".
+Don't assume you know. If Nick says "add login", ask "what does login solve?" — probably "users need to persist state" or "we need to identify users for X."
+
+Ask "why" three times to get to the root.
 
 ## Output
-
-After brainstorming, produce:
 
 ```markdown
 # [Feature] Brainstorm
@@ -26,7 +24,7 @@ After brainstorming, produce:
 [One sentence: what pain does this solve?]
 
 ## Who
-[Who experiences this pain?]
+[Specific users — "devs debugging production", not "users"]
 
 ## Current workaround
 [How do they survive without this?]
@@ -35,17 +33,15 @@ After brainstorming, produce:
 [How do we know it's done right?]
 
 ## Scope
-[MVP vs nice-to-have]
+[MVP vs nice-to-have — draw the line clearly]
 ```
 
 ## Rules
 
-- **Stop at 1-2 pages.** Brainstorming is for alignment, not analysis paralysis.
-- **Challenge assumptions.** "Why"追问 thrice.
-- **Identify the painful alternative.** If there's no pain, don't build it.
-- **Name users explicitly.** "Users" is not a persona. "Devs debugging production" is.
-- **Call out dumb ideas.** If the feature is stupid, say so. Charm over cruelty.
+- **Stop at 1-2 pages.** Alignment, not analysis paralysis.
+- **Challenge assumptions.** If there's no painful alternative, don't build it.
+- **Call out bad ideas.** If the feature is stupid, say so. Charm over cruelty.
 
 ## Then What?
 
-After brainstorming completes → invoke `superpowers:writing-plans`
+After brainstorming → invoke `superpowers:writing-plans`
